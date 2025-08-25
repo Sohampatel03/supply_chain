@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React from "react";
 import { Home, BarChart3, Route, Truck, Settings, Plus } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
@@ -17,13 +17,19 @@ const NavItem = ({ icon, label, active, onClick, children }) => {
   );
 };
 
-const Sidebar = ({ activeTab, setActiveTab, data }) => {
-  const [selectedCompany, setSelectedCompany] = useState(data[0]?.companyName);
+const Sidebar = ({
+  activeTab,
+  setActiveTab,
+  data,
+  selectedSupplier,
+  setSelectedSupplier,
+}) => {
   const navigate = useNavigate();
 
   return (
     <aside className="sidebar">
       <nav className="sidebar-nav">
+        {/* Dashboard */}
         <NavItem
           icon={<Home size={18} />}
           label="Dashboard"
@@ -31,18 +37,22 @@ const Sidebar = ({ activeTab, setActiveTab, data }) => {
           onClick={() => setActiveTab("home")}
         />
 
-        {/* Analysis with Supplier Dropdown */}
+        {/* Analysis with Dropdown if multiple companies */}
         <NavItem
           icon={<BarChart3 size={18} />}
-          label="Analysis"
+          label={selectedSupplier?.companyName || "Analysis"}
           active={activeTab === "analysis"}
           onClick={() => setActiveTab("analysis")}
         >
-          {data.length > 0 && (
+          {data.length > 1 && (
             <select
               className="company-dropdown"
-              value={selectedCompany}
-              onChange={(e) => setSelectedCompany(e.target.value)}
+              value={selectedSupplier?.companyName}
+              onChange={(e) =>
+                setSelectedSupplier(
+                  data.find((c) => c.companyName === e.target.value)
+                )
+              }
             >
               {data.map((company, idx) => (
                 <option key={idx} value={company.companyName}>
@@ -53,23 +63,15 @@ const Sidebar = ({ activeTab, setActiveTab, data }) => {
           )}
         </NavItem>
 
-       
-        {/* Logistics → Redirect to /map */}
+        {/* Logistics */}
         <NavItem
           icon={<Truck size={18} />}
           label="Logistics"
           active={activeTab === "logistics"}
           onClick={() => navigate("/map")}
-          onClick={() => navigate("/map")}
-        />
-        
-        <NavItem
-          icon={<PlusCircle size={18} />}
-          label="Add Supplier"
-          active={activeTab === "add-supplier"}
-          onClick={() => navigate("/form")}
         />
 
+        {/* Settings */}
         <NavItem
           icon={<Settings size={18} />}
           label="Settings"
@@ -81,11 +83,12 @@ const Sidebar = ({ activeTab, setActiveTab, data }) => {
         <NavItem
           icon={<Plus size={18} />}
           label="Add Supplier"
-          active={false}
+          active={false} // This item is not an "active" tab
           onClick={() => navigate("/form")}
         />
       </nav>
     </aside>
   );
 };
+
 export default Sidebar;
